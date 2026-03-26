@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>PinFix • Visual Discovery</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-body: #ffffff;
+            --bg-card: #f5f5f5;
+            --text-main: #111111;
+            --text-light: #5f5f5f;
+            --accent: #e60023;
+            --link-color: #007bff;
+            --header-h: 70px;
+            --border-light: #e9e9e9;
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #121212;
+            --bg-card: #1e1e1e;
+            --text-main: #f0f0f0;
+            --text-light: #aaaaaa;
+            --link-color: #4da8ff;
+            --border-light: #2c2c2c;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            transition: background 0.2s, color 0.2s;
+            padding-top: var(--header-h);
+            overflow-x: hidden;
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--header-h);
+            background: var(--bg-body);
+            backdrop-filter: blur(12px);
+            background: rgba(var(--bg-body), 0.92);
+            z-index: 1100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            box-shadow: 0 1px 12px rgba(0, 0, 0, 0.03);
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            letter-spacing: -0.3px;
+        }
+
+        .desktop-nav {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .nav-link {
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            color: var(--text-main);
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 40px;
+            transition: 0.2s;
+        }
+
+        .nav-link:hover {
+            background: var(--bg-card);
+        }
+
+        .icon-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 1.2rem;
+            color: var(--text-main);
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-card);
+        }
+
+        .mobile-toggle {
+            display: none;
+            font-size: 1.7rem;
+            cursor: pointer;
+            color: var(--text-main);
+        }
+
+        /* mobile drawer */
+        .mobile-menu {
+            position: fixed;
+            top: var(--header-h);
+            right: -280px;
+            width: 280px;
+            height: calc(100vh - var(--header-h));
+            background: var(--bg-body);
+            border-left: 1px solid var(--border-light);
+            transition: 0.25s ease-out;
+            z-index: 1050;
+            padding: 24px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            overflow-y: auto;
+            box-shadow: -8px 0 24px rgba(0, 0, 0, 0.08);
+        }
+
+        .mobile-menu.open {
+            right: 0;
+        }
+
+        .mobile-link {
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 12px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .mobile-link:hover {
+            background: var(--bg-card);
+        }
+
+        .mobile-cats {
+            border-top: 1px solid var(--border-light);
+            padding-top: 18px;
+            margin-top: 8px;
+        }
+
+        .mobile-cat-title {
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--text-light);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        /* FILTER BAR */
+        .filter-bar {
+            position: sticky;
+            top: var(--header-h);
+            background: var(--bg-body);
+            z-index: 1000;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border-bottom: 1px solid var(--border-light);
+            flex-wrap: wrap;
+        }
+
+        .filters {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            flex: 1;
+            white-space: nowrap;
+            scrollbar-width: thin;
+            padding-bottom: 4px;
+        }
+
+        .chip {
+            padding: 8px 20px;
+            border-radius: 40px;
+            background: var(--bg-card);
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .chip.active {
+            background: var(--text-main);
+            color: var(--bg-body);
+        }
+
+        .filter-search {
+            min-width: 220px;
+            position: relative;
+        }
+
+        .filter-search input {
+            width: 100%;
+            background: var(--bg-card);
+            border: none;
+            padding: 10px 16px 10px 38px;
+            border-radius: 40px;
+            color: var(--text-main);
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        .filter-search i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        /* MASONRY GRID */
+        .container {
+            padding: 24px;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        .masonry {
+            column-count: 5;
+            column-gap: 18px;
+        }
+
+        .pin {
+            break-inside: avoid;
+            margin-bottom: 18px;
+            background: var(--bg-card);
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        .pin:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+        }
+
+        .pin img {
+            width: 100%;
+            display: block;
+            border-radius: 20px;
+            aspect-ratio: auto;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .load-more-container {
+            text-align: center;
+            margin: 48px 0 32px;
+        }
+
+        .load-btn {
+            background: var(--text-main);
+            color: var(--bg-body);
+            border: none;
+            padding: 12px 32px;
+            border-radius: 44px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .load-btn:hover {
+            opacity: 0.85;
+            transform: scale(0.98);
+        }
+
+        /* MODAL (full detail + gallery) */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-card {
+            background: var(--bg-body);
+            width: 100%;
+            max-width: 1100px;
+            height: 85vh;
+            border-radius: 32px;
+            display: flex;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            width: 40px;
+            height: 40px;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.3rem;
+            cursor: pointer;
+            z-index: 20;
+            transition: 0.2s;
+        }
+
+        .close-btn:hover {
+            background: var(--accent);
+        }
+
+        .modal-left {
+            flex: 1.2;
+            background: #0a0a0a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-left img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 16px;
+        }
+
+        .modal-right {
+            flex: 1;
+            padding: 28px 26px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .modal-title {
+            font-size: 1.7rem;
+            font-weight: 800;
+            line-height: 1.3;
+        }
+
+        .cat-badge {
+            background: var(--bg-card);
+            color: var(--text-light);
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            display: inline-block;
+            margin-right: 6px;
+            margin-bottom: 12px;
+        }
+
+        .modal-desc {
+            font-size: 0.9rem;
+            line-height: 1.55;
+            color: var(--text-light);
+            margin: 8px 0 16px 0;
+            white-space: pre-wrap;
+        }
+
+        .modal-desc a {
+            color: var(--link-color);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .modal-desc a:hover {
+            text-decoration: underline;
+        }
+
+        /* GALLERY SECTION inside modal */
+        .gallery-section {
+            margin-top: 12px;
+            border-top: 1px solid var(--border-light);
+            padding-top: 18px;
+        }
+
+        .gallery-label {
+            font-size: 0.85rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-light);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .image-strip {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            scrollbar-width: thin;
+        }
+
+        .strip-img {
+            width: 85px;
+            height: 85px;
+            border-radius: 16px;
+            object-fit: cover;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 2px solid transparent;
+            background: var(--bg-card);
+        }
+
+        .strip-img:hover {
+            transform: scale(1.02);
+            border-color: var(--accent);
+        }
+
+        /* responsive */
+        @media (max-width: 1200px) {
+            .masonry { column-count: 4; }
+        }
+        @media (max-width: 900px) {
+            .masonry { column-count: 3; }
+        }
+        @media (max-width: 768px) {
+            .masonry { column-count: 2; }
+            .desktop-nav { display: none; }
+            .mobile-toggle { display: block; }
+            .modal-card { flex-direction: column; height: 90vh; }
+            .modal-left { height: 40%; padding: 12px; }
+            .modal-right { height: 60%; padding: 20px; }
+            .filter-search { min-width: 160px; }
+            .filter-bar { padding: 12px 16px; }
+        }
+        @media (max-width: 550px) {
+            .filter-bar { flex-direction: column; align-items: stretch; gap: 12px; }
+            .filter-search { width: 100%; }
+            .container { padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo"><i class="fas fa-th-large"></i> PinFix</div>
+    <nav class="desktop-nav">
+        <a href="#" class="nav-link active">Home</a>
+        <a href="#" class="nav-link">Explore</a>
+        <a href="#" class="nav-link">Trending</a>
+        <div class="icon-btn" onclick="app.toggleTheme()"><i class="fas fa-moon"></i></div>
+        <div class="icon-btn"><i class="fas fa-user-circle"></i></div>
+    </nav>
+    <div class="mobile-toggle" onclick="app.toggleMenu()"><i class="fas fa-bars"></i></div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu">
+    <div class="mobile-link" onclick="app.resetAndFilter('all'); app.closeMenu()">🏠 Home</div>
+    <div class="mobile-link" onclick="app.toggleTheme(); app.closeMenu()">🌓 Theme</div>
+    <div class="mobile-cats">
+        <div class="mobile-cat-title">📂 CATEGORIES</div>
+        <div class="mobile-link" onclick="app.filterBy('cp'); app.closeMenu()">🔞 Child Videos</div>
+        <div class="mobile-link" onclick="app.filterBy('18g'); app.closeMenu()">👧 18 Year Old Girl</div>
+        <div class="mobile-link" onclick="app.filterBy('russian'); app.closeMenu()">🇷🇺 Russian XXX</div>
+        <div class="mobile-link" onclick="app.filterBy('MoviesDVDWEB'); app.closeMenu()">🎬 Movies</div>
+        <div class="mobile-link" onclick="app.filterBy('Viral'); app.closeMenu()">📱 Viral Mss Videos</div>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <div class="filters" id="filterContainer">
+        <div class="chip active" data-cat="all" onclick="app.filterBy('all', this)">✨ All</div>
+        <div class="chip" data-cat="cp" onclick="app.filterBy('cp', this)">🔞 Child Videos</div>
+        <div class="chip" data-cat="18g" onclick="app.filterBy('18g', this)">👧 18 Year Old Girl</div>
+        <div class="chip" data-cat="russian" onclick="app.filterBy('russian', this)">🇷🇺 Russian XXX</div>
+        <div class="chip" data-cat="MoviesDVDWEB" onclick="app.filterBy('MoviesDVDWEB', this)">🎬 Movies</div>
+        <div class="chip" data-cat="Viral" onclick="app.filterBy('Viral', this)">📱 Viral Mss Videos</div>
+    </div>
+    <div class="filter-search">
+        <i class="fas fa-search"></i>
+        <input type="text" id="globalSearch" placeholder="Search title...">
+    </div>
+</div>
+
+<div class="container">
+    <div class="masonry" id="gallery"></div>
+    <div class="load-more-container" id="loadMoreWrapper">
+        <button class="load-btn" id="loadMoreBtn">Load More <i class="fas fa-arrow-down"></i></button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal" onclick="app.closeModal(event)">
+    <div class="modal-card">
+        <div class="close-btn" onclick="app.closeModal(event, true)"><i class="fas fa-times"></i></div>
+        <div class="modal-left">
+            <img id="modalMainImg" src="" alt="main visual">
+        </div>
+        <div class="modal-right">
+            <h1 class="modal-title" id="modalTitle"></h1>
+            <div id="modalCats"></div>
+            <div class="modal-desc" id="modalDesc"></div>
+            <div id="modalGalleryContainer" class="gallery-section" style="display: none;">
+                <div class="gallery-label"><i class="fas fa-images"></i> Extra gallery · click to expand</div>
+                <div class="image-strip" id="modalStrip"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // =============== YOUR POSTS WITH MULTI-IMAGE GALLERY ===============
+    // To add multiple images to a post, simply add a 'galleryImages' array with image URLs.
+    // Example:
+    // {
+    //   img: "main-cover.jpg",
+    //   title: "My Post",
+    //   desc: "Description",
+    //   categories: ["Viral"],
+    //   galleryImages: ["extra1.jpg", "extra2.jpg", "extra3.jpg"]
+    // }
+    const RAW_POSTS = [
+        { img: "https://files.catbox.moe/ew7q44.jpg?w=600", title: "She Prefers It Hard (Hard X) 2026 WEB-DL 1080p", desc: "⚡ Telegram Files Fast Download Watch Online\n🔗 https://gplinks.co/JSManL", categories: ["MoviesDVDWEB"], galleryImages: [] },
+        { img: "https://files.catbox.moe/t7thxj.jpg?w=600", title: "Demure Girls (Elegant Angel) 2026 WEB-DL 720p", desc: "📥 Telegram Files Fast Download\n👉 https://gplinks.co/Vw2s", categories: ["MoviesDVDWEB"], galleryImages: [] },
+        { img: "https://files.catbox.moe/5jz9rw.jpg?w=600", title: "12 Best MILFs (Pegas) 2026 WEB-DL 720p", desc: "Telegram Files ⚡ https://gplinks.co/SRBO", categories: ["MoviesDVDWEB"], galleryImages: [] },
+        { img: "https://files.catbox.moe/filb77.jpg?w=600", title: "World War XXX Brazzers 2015 HD 720p", desc: "Watch: https://gplinks.co/xkMS1", categories: ["MoviesDVDWEB"], galleryImages: [] },
+        { img: "https://files.catbox.moe/yean89.jpg?w=600", title: "Sunitha Lodge 4 (2026) UNRATED Hindi Hot Short Film", desc: "🔞 Telegram Files: https://gplinks.co/gsiR014f", categories: ["HotShortFilm", "FeniApp", "tgfile"], galleryImages: ["https://files.catbox.moe/yean89.jpg?w=600", "https://files.catbox.moe/4pyy4l.jpg?w=600"] },
+        { img: "https://files.catbox.moe/4pyy4l.jpg?w=600", title: "Mega Link Nude girl cp", desc: "📀 Mega Link: https://gplinks.co/U8jLqN8r", categories: ["megalinks", "cp"], galleryImages: ["https://files.catbox.moe/4pyy4l.jpg?w=600","https://files.catbox.moe/5tnnkf.jpg?w=600"] },
+        { img: "https://files.catbox.moe/5tnnkf.jpg?w=600", title: "Mega Link Girl 18 Child boy cp StepSis", desc: "Mega Link: https://gplinks.co/vUuiqPtb", categories: ["megalinks", "cp", "StepSis"], galleryImages: [] },
+        { img: "https://files.catbox.moe/pf2fcx.jpg?w=600", title: "Mega Link cp StepDad", desc: "https://gplinks.co/0mkNj", categories: ["megalinks", "StepDad", "cp"], galleryImages: [] },
+        { img: "https://files.catbox.moe/ajvi4n.jpg?w=600", title: "Mega Link cp exclusive", desc: "Mega Link: https://gplinks.co/T3vQRDx", categories: ["megalinks", "cp"], galleryImages: [] },
+        { img: "https://files.catbox.moe/ogf11r.jpg?w=600", title: "Mega Link cp StepSon", desc: "https://gplinks.co/R1jq5h", categories: ["megalinks", "cp", "StepSon"], galleryImages: [] },
+        { img: "https://files.catbox.moe/gzpo60.jpg?w=600", title: "Mega Link cp hot", desc: "https://gplinks.co/WejuYWCG", categories: ["megalinks", "cp"], galleryImages: [] },
+        { img: "https://files.catbox.moe/8qqtr7.jpg?w=600", title: "Mega Link Dog Sex Girl", desc: "🔗 https://gplinks.co/1ETaY", categories: ["megalinks", "dog", "18g"], galleryImages: ["https://files.catbox.moe/8qqtr7.jpg?w=600","https://files.catbox.moe/rm0u5s.jpg?w=600"] },
+        { img: "https://files.catbox.moe/rm0u5s.jpg?w=600", title: "Mega Link cp 4k", desc: "https://gplinks.co/3QUkVWV", categories: ["megalinks", "cp"], galleryImages: [] },
+        { img: "https://files.catbox.moe/fdoxn9.jpg?w=600", title: "Mega Link premium cp", desc: "https://gplinks.co/QCTk4ffY", categories: ["megalinks", "cp"], galleryImages: [] },
+        { img: "https://files.catbox.moe/5oprdm.jpg?w=600", title: "Mega Link cp collection", desc: "https://gplinks.co/yg4Dh", categories: ["megalinks", "cp"], galleryImages: [] },
+        { img: "https://files.catbox.moe/522799.jpg?w=600", title: "Punjabi kudi & 2 boys viral", desc: "Telegram: https://t.me/sara_arjun_bot?start=BQADAQADHwcAAooGSUV_gHwMnHjsDhYE", categories: ["Desi", "Viral", "tgfile"], galleryImages: [] },
+        { img: "https://files.catbox.moe/fk95c3.jpg?w=600", title: "Big B**bie Influencer Exclusive 18 vids", desc: "🔞 https://gplinks.co/7duA7t", categories: ["Desi", "Viral", "tgfile"], galleryImages: [] },
+        { img: "https://files.catbox.moe/re31ey.jpg?w=600", title: "Instagram Influencer Mega pack", desc: "https://gplinks.co/7duA7t", categories: ["Desi", "Viral", "tgfile"], galleryImages: ["https://files.catbox.moe/re31ey.jpg?w=600","https://files.catbox.moe/wbg51k.jpg?w=600"] },
+        { img: "https://files.catbox.moe/wbg51k.jpg?w=600", title: "Hot Influencer Complete Folder", desc: "https://gplinks.co/7duA7t", categories: ["Desi", "Viral"], galleryImages: [] },
+        { img: "https://files.catbox.moe/aq8hzk.jpg?w=600", title: "South hubby bf-gf collection 5vids+65pics", desc: "Telegram Files: https://gplinks.co/jhTqV", categories: ["Desi", "Viral", "tgfile"], galleryImages: [] },
+        { img: "https://files.catbox.moe/xx2j35.jpg?w=600", title: "South couple full set", desc: "https://gplinks.co/jhTqV", categories: ["Desi", "Viral"], galleryImages: [] },
+        { img: "https://files.catbox.moe/j3zl23.jpg?w=600", title: "REUPLOAD +5 NEW VIDS total 9vids", desc: "https://gplinks.co/cjLbe", categories: ["Viral", "tgfile"], galleryImages: [] },
+        { img: "https://files.catbox.moe/n41vbd.jpg?w=600", title: "Indian Horny Milf Blowjob & Fucking", desc: "https://gplinks.co/jNcah", categories: ["Desi", "Viral"], galleryImages: [] },
+        { img: "https://files.catbox.moe/e1tw1d.jpg?w=600", title: "Milf collection 24 pics +11 vids", desc: "https://gplinks.co/jNcah", categories: ["Desi", "Viral"], galleryImages: [] },
+        { img: "https://files.catbox.moe/gmd00t.jpg?w=600", title: "Hailey Rose Complete 260GB", desc: "Telegram: https://gplinks.co/x5wuu", categories: ["MegaPack"], galleryImages: [] },
+        { img: "https://i.postimg.cc/0ywgGJ5J/Screenshot-20260302-135854-MEGA.jpg", title: "sister And Brother Child boy sex video Desi Cp", desc: "MEGA LINK: https://gplinks.co/axNK2fL", categories: ["cp", "sisterandbrother", "18g"], galleryImages: [] },
+        { img: "https://i.postimg.cc/zvkVJkfw/Screenshot-20260301-120305-MEGA.jpg", title: "child Boy 18 Girl sex video", desc: "MEGA: https://gplinks.co/4qJgx", categories: ["cp", "18g"], galleryImages: [] },
+        { img: "https://imggen.eporner.com/13367343/1920/1080/15.jpg", title: "Hot Russian Chick Entices Her Beau", desc: "Direct Download: https://gplinks.co/C1EP  \nSloppy homemade porno", categories: ["18g", "russian"], galleryImages: [] },
+        { img: "https://imggen.eporner.com/12869631/854/480/3.jpg", title: "Desi Teenage Girl 18 Years Old Hardcore", desc: "Download: https://gplinks.co/3mxfjLKo", categories: ["18g"], galleryImages: [] },
+        { img: "https://imggen.eporner.com/12799025/1280/720/15.jpg", title: "AI Beautiful Girl Idol 18 Years", desc: "https://gplinks.co/idE4gIW", categories: ["18g"], galleryImages: [] },
+        { img: "https://i.postimg.cc/9fLr2TGy/Screenshot-20260302-135205-MEGA.jpg", title: "sister And Brother Child cp Desi", desc: "MEGA: https://gplinks.co/qACcO", categories: ["cp", "sisterandbrother", "18g"], galleryImages: [] },
+        { img: "https://files.catbox.moe/r699sx.jpg?w=600", title: "Hailey Rose Part 2", desc: "260GB+ Telegram: https://gplinks.co/x5wuu", categories: ["MegaPack"], galleryImages: [] },
+        { img: "https://files.catbox.moe/e5havl.jpg?w=600", title: "Mitsuri 3d Hentai", desc: "https://gplinks.co/CL5Ll", categories: ["3d", "Hentai"], galleryImages: [] }
+    ];
+
+    // Assign unique IDs to prevent duplicates
+    const MASTER_POSTS = RAW_POSTS.map((post, idx) => ({ ...post, id: idx, galleryImages: post.galleryImages || [] }));
+
+    // ---------- APP LOGIC ----------
+    const app = {
+        currentDataset: [],
+        displayLimit: 15,
+        activeCategory: "all",
+        activeSearchTerm: "",
+
+        init() {
+            this.currentDataset = [...MASTER_POSTS];
+            this.displayLimit = 15;
+            this.render();
+            this.bindEvents();
+        },
+
+        bindEvents() {
+            const searchInput = document.getElementById('globalSearch');
+            searchInput.addEventListener('input', (e) => {
+                this.activeSearchTerm = e.target.value.trim().toLowerCase();
+                this.applyFiltersAndSearch();
+            });
+        },
+
+        applyFiltersAndSearch() {
+            let filtered = [...MASTER_POSTS];
+            if (this.activeCategory !== "all") {
+                filtered = filtered.filter(post => post.categories.includes(this.activeCategory));
+            }
+            if (this.activeSearchTerm) {
+                filtered = filtered.filter(post => post.title.toLowerCase().includes(this.activeSearchTerm));
+            }
+            this.currentDataset = filtered;
+            this.displayLimit = 15;
+            this.render();
+            this.updateLoadMoreButton();
+        },
+
+        filterBy(category, el = null) {
+            this.activeCategory = category;
+            if (el && el.classList) {
+                document.querySelectorAll('.chip').forEach(chip => chip.classList.remove('active'));
+                el.classList.add('active');
+            } else {
+                document.querySelectorAll('.chip').forEach(chip => {
+                    if (chip.getAttribute('data-cat') === category) chip.classList.add('active');
+                    else chip.classList.remove('active');
+                });
+            }
+            this.activeSearchTerm = document.getElementById('globalSearch').value.trim().toLowerCase();
+            this.applyFiltersAndSearch();
+            this.closeMenu();
+        },
+
+        resetAndFilter(category) {
+            this.filterBy(category);
+        },
+
+        render() {
+            const grid = document.getElementById('gallery');
+            const itemsToShow = this.currentDataset.slice(0, this.displayLimit);
+            if (itemsToShow.length === 0) {
+                grid.innerHTML = `<div style="text-align:center; grid-column:1/-1; padding:60px;">✨ No results found ✨</div>`;
+                return;
+            }
+            const html = itemsToShow.map(post => `
+                <div class="pin" onclick="app.openModalById(${post.id})">
+                    <img src="${post.img}" loading="lazy" alt="pin">
+                </div>
+            `).join('');
+            grid.innerHTML = html;
+            this.updateLoadMoreButton();
+        },
+
+        updateLoadMoreButton() {
+            const btn = document.getElementById('loadMoreBtn');
+            const hasMore = this.displayLimit < this.currentDataset.length;
+            if (!hasMore && this.currentDataset.length > 0) {
+                btn.innerHTML = "✨ All loaded ✨";
+                btn.style.opacity = "0.6";
+                btn.disabled = true;
+            } else {
+                btn.innerHTML = "Load More <i class='fas fa-arrow-down'></i>";
+                btn.style.opacity = "1";
+                btn.disabled = false;
+            }
+        },
+
+        loadMore() {
+            if (this.displayLimit >= this.currentDataset.length) return;
+            this.displayLimit += 12;
+            this.render();
+        },
+
+        openModalById(postId) {
+            const post = MASTER_POSTS.find(p => p.id === postId);
+            if (!post) return;
+            const modal = document.getElementById('modal');
+            document.getElementById('modalMainImg').src = post.img;
+            document.getElementById('modalTitle').innerText = post.title;
+            const catsHtml = post.categories.map(c => `<span class="cat-badge">${c}</span>`).join('');
+            document.getElementById('modalCats').innerHTML = catsHtml;
+            let formattedDesc = post.desc.replace(/(https?:\/\/[^\s]+)/g, (url) => `<a href="${url}" target="_blank" rel="noopener">${url}</a>`);
+            document.getElementById('modalDesc').innerHTML = formattedDesc.replace(/\n/g, '<br>');
+            
+            // Gallery strip
+            const galleryArr = post.galleryImages && post.galleryImages.length ? post.galleryImages : [];
+            const galleryContainer = document.getElementById('modalGalleryContainer');
+            const stripDiv = document.getElementById('modalStrip');
+            if (galleryArr.length > 0) {
+                galleryContainer.style.display = 'block';
+                stripDiv.innerHTML = galleryArr.map(imgUrl => `
+                    <img class="strip-img" src="${imgUrl}" onclick="window.open('${imgUrl}', '_blank')" alt="extra">
+                `).join('');
+            } else {
+                galleryContainer.style.display = 'none';
+            }
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        },
+
+        closeModal(e, force = false) {
+            if (force || e.target === document.getElementById('modal')) {
+                document.getElementById('modal').style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }
+        },
+
+        toggleTheme() {
+            const body = document.body;
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+            }
+        },
+
+        toggleMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('open');
+        },
+
+        closeMenu() {
+            document.getElementById('mobileMenu').classList.remove('open');
+        }
+    };
+
+    window.app = app;
+    document.getElementById('loadMoreBtn').addEventListener('click', () => app.loadMore());
+    app.init();
+</script>
+</body>
+</html>
